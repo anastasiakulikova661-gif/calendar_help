@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Як користуватися календарем</title>
+<style>
+  :root {
+    --bg: #F6FAFF;
+    --card: #FFFFFF;
+    --text: #173B64;
+    --text-muted: #5C7699;
+    --accent: #A3C4EB;
+    --accent-strong: #173B64;
+    --warn: #FFDE70;
+    --ar: #2F8CFF;
+    --border: #E1EAF5;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0F1B2E;
+      --card: #16263F;
+      --text: #EAF1FB;
+      --text-muted: #9FB3CC;
+      --accent: #2E4A73;
+      --accent-strong: #A3C4EB;
+      --warn: #FFDE70;
+      --ar: #4DA3FF;
+      --border: #223350;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0F1B2E;
+    --card: #16263F;
+    --text: #EAF1FB;
+    --text-muted: #9FB3CC;
+    --accent: #2E4A73;
+    --accent-strong: #A3C4EB;
+    --warn: #FFDE70;
+    --ar: #4DA3FF;
+    --border: #223350;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    display: flex;
+    justify-content: center;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 28px 22px;
+    max-width: 440px;
+    width: 100%;
+    box-shadow: 0 8px 30px rgba(23,59,100,0.08);
+  }
+  .head { text-align: center; }
+  .icon { font-size: 40px; margin-bottom: 6px; }
+  h1 { color: var(--text); font-size: 20px; margin: 0 0 6px; }
+  p.sub { color: var(--text-muted); font-size: 14px; margin: 0 0 22px; line-height: 1.4; }
+
+  .steps { list-style: none; margin: 0 0 20px; padding: 0; }
+  .steps li {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin-bottom: 8px;
+  }
+  .num {
+    flex: 0 0 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--accent-strong);
+    color: #fff;
+    font-weight: 700;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .num { color: #0F1B2E; }
+  }
+  :root[data-theme="dark"] .num { color: #0F1B2E; }
+  .steps b { display: block; font-size: 15px; margin-bottom: 2px; }
+  .steps span { color: var(--text-muted); font-size: 13.5px; line-height: 1.4; }
+
+  .block {
+    border-top: 1px solid var(--border);
+    padding-top: 18px;
+    margin-top: 6px;
+  }
+  .block h2 { font-size: 17px; margin: 0 0 6px; color: var(--text); text-align: center; }
+  .block p.lead { color: var(--text-muted); font-size: 14px; line-height: 1.4; margin: 0 0 14px; text-align: center; }
+
+  /* знімки з підсвіченими зонами */
+  .shot {
+    position: relative;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    background: #fff;
+  }
+  .shot img { display: block; width: 100%; height: auto; }
+  .zone {
+    position: absolute;
+    border-radius: 8px;
+    pointer-events: none;
+  }
+  .zone.ar  { border: 3px dashed var(--ar); box-shadow: 0 0 0 2px rgba(255,255,255,0.9); }
+  .zone.tap { border: 3px solid var(--warn); box-shadow: 0 0 0 2px rgba(23,59,100,0.9); }
+  .zone.qr  { border: 3px solid var(--ar); box-shadow: 0 0 0 2px rgba(255,255,255,0.9); }
+  .zone i {
+    position: absolute;
+    top: -12px; left: -12px;
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    background: var(--accent-strong);
+    color: #fff;
+    font-family: inherit;
+    font-weight: 700;
+    font-size: 13px;
+    line-height: 24px;
+    font-style: normal;
+    text-align: center;
+    border: 2px solid #fff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .zone i { color: #0F1B2E; }
+  }
+  :root[data-theme="dark"] .zone i { color: #0F1B2E; }
+  .zone.in i { top: 6px; left: 6px; }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.55; }
+  }
+  .zone.tap { animation: pulse 2.2s ease-in-out infinite; }
+  @media (prefers-reduced-motion: reduce) {
+    .zone.tap { animation: none; }
+  }
+
+  .legend { list-style: none; margin: 12px 0 0; padding: 0; }
+  .legend li {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    font-size: 13.5px;
+    line-height: 1.4;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+  .legend li b { color: var(--text); }
+  .chip {
+    flex: 0 0 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--accent-strong);
+    color: #fff;
+    font-weight: 700;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 1px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .chip { color: #0F1B2E; }
+  }
+  :root[data-theme="dark"] .chip { color: #0F1B2E; }
+  .key { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; color: var(--text-muted); margin: 10px 0 0; }
+  .key span { display: inline-flex; align-items: center; gap: 6px; }
+  .key em { display: inline-block; width: 18px; height: 12px; border-radius: 4px; }
+  .key .k-ar  { border: 2.5px dashed var(--ar); }
+  .key .k-tap { border: 2.5px solid var(--warn); box-shadow: 0 0 0 1px rgba(23,59,100,0.9); }
+
+  .btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    padding: 15px 18px;
+    border-radius: 14px;
+    border: none;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-bottom: 8px;
+    text-decoration: none;
+    font-family: inherit;
+    transition: transform 0.15s ease, opacity 0.15s ease;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn:hover { opacity: 0.92; }
+  .btn-main { background: var(--accent-strong); color: #fff; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .btn-main { color: #0F1B2E; }
+  }
+  :root[data-theme="dark"] .btn-main { color: #0F1B2E; }
+
+  details {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin-top: 16px;
+    font-size: 14px;
+    color: var(--text);
+  }
+  summary { cursor: pointer; font-weight: 600; font-size: 15px; }
+  details ul { margin: 10px 0 0; padding-left: 18px; color: var(--text-muted); line-height: 1.5; }
+  details li { margin-bottom: 4px; }
+  .foot { text-align: center; color: var(--text-muted); font-size: 12px; margin-top: 18px; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="head">
+      <div class="icon">✈️</div>
+      <h1>Як користуватися календарем</h1>
+      <p class="sub">Календар із доповненою реальністю: чотири кроки, щоб оживити ілюстрацію місяця.</p>
+    </div>
+
+    <ol class="steps">
+      <li>
+        <div class="num">1</div>
+        <div><b>Скануйте QR-код</b><span>Наведіть камеру смартфона на QR-код у куті ілюстрації місяця й відкрийте посилання.</span></div>
+      </li>
+      <li>
+        <div class="num">2</div>
+        <div><b>Дозвольте камеру</b><span>Браузер попросить доступ до камери: натисніть «Дозволити». Нічого встановлювати не потрібно.</span></div>
+      </li>
+      <li>
+        <div class="num">3</div>
+        <div><b>Наведіть на ілюстрацію</b><span>Тримайте телефон так, щоб уся ілюстрація була в кадрі. Літак оживе просто над друком.</span></div>
+      </li>
+      <li>
+        <div class="num">4</div>
+        <div><b>Торкніться підсвічених елементів</b><span>Над сторінкою з’являться активні кнопки: див. нижче, що саме вони роблять.</span></div>
+      </li>
+    </ol>
+
+    <section class="block">
+      <h2>📷 Де QR-код</h2>
+      <p class="lead">На кожному аркуші QR-код розташований у правому нижньому куті ілюстрації.</p>
+      <div class="shot">
+        <img src="img/calendar.jpg" alt="Аркуш календаря за грудень 2027 із QR-кодом у правому нижньому куті ілюстрації" width="900" height="1272">
+        <div class="zone qr" style="left:81.7%; top:39.5%; width:10.1%; height:8%;"><i>1</i></div>
+      </div>
+      <ul class="legend">
+        <li><span class="chip">1</span><span><b>QR-код «AR-ефект».</b> Скануйте його камерою телефона.</span></li>
+      </ul>
+    </section>
+
+    <section class="block" style="margin-top:20px;">
+      <h2>✨ Що з’являється в AR</h2>
+      <p class="lead">Після наведення камери над сторінкою оживає літак і з’являються кнопки.</p>
+      <div class="shot">
+        <img src="img/ar-scene.jpg" alt="AR-сцена над сторінкою календаря: відео літака, логотип, посилання «Детальніше…» і кнопка «Додати подію»" width="900" height="1182">
+        <div class="zone ar in"  style="left:7%;    top:0.5%;  width:86.8%; height:45%;"><i>1</i></div>
+        <div class="zone tap"    style="left:7.2%;  top:47%;   width:10.9%; height:7.4%;"><i>2</i></div>
+        <div class="zone tap"    style="left:46.4%; top:51.9%; width:16.2%; height:3.7%;"><i>3</i></div>
+        <div class="zone tap"    style="left:68.7%; top:86.7%; width:26.4%; height:6.2%;"><i>4</i></div>
+      </div>
+      <div class="key">
+        <span><em class="k-ar"></em>дивіться</span>
+        <span><em class="k-tap"></em>торкніться</span>
+      </div>
+      <ul class="legend">
+        <li><span class="chip">1</span><span><b>Відео літака.</b> Анімація з’являється над ілюстрацією.</span></li>
+        <li><span class="chip">2</span><span><b>Логотип.</b> Торкніться, щоб перейти на головну сторінку сайту Антонов.</span></li>
+        <li><span class="chip">3</span><span><b>«Детальніше…»</b> Торкніться, щоб дізнатися більше про літак.</span></li>
+        <li><span class="chip">4</span><span><b>«Додати подію».</b> Торкніться, щоб відкрити сторінку додавання події в календар.</span></li>
+      </ul>
+    </section>
+
+    <section class="block" style="margin-top:20px; text-align:center;">
+      <h2>📅 Додайте подію в календар</h2>
+      <p class="lead">Є запис у календарі? Сфотографуйте його, і подію буде розпізнано та додано в Google Calendar.</p>
+      <a class="btn btn-main" href="https://anastasiakulikova661-gif.github.io/ad_event/" target="_blank" rel="noopener">📷 Додати подію з фото</a>
+    </section>
+
+    <details>
+      <summary>Не оживає? Спробуйте це</summary>
+      <ul>
+        <li>Потрібне гарне освітлення без відблисків на папері.</li>
+        <li>Тримайте телефон рівно на відстані 20–30 см від ілюстрації.</li>
+        <li>Перевірте інтернет і оновіть сторінку.</li>
+        <li>Кожен місяць має власний QR-код: скануйте код саме з поточної сторінки.</li>
+        <li>Користуйтеся сучасним браузером (Chrome, Safari).</li>
+      </ul>
+    </details>
+
+    <p class="foot">Календар із доповненою реальністю · 2027</p>
+  </div>
+</body>
+</html>
